@@ -3,7 +3,9 @@
 //  Handles: chat UI, Web Speech API (STT), browser TTS, REST calls
 // ─────────────────────────────────────────────────────────────
 
-const SESSION_ID   = document.getElementById('sessionId')?.value || crypto.randomUUID();
+const SESSION_ID   = document.getElementById('sessionId')?.value;
+const TIME_ZONE    = Intl.DateTimeFormat().resolvedOptions().timeZone;
+const conversation = [];
 const messagesEl   = document.getElementById('messages');
 const userInput    = document.getElementById('userInput');
 const btnSend      = document.getElementById('btnSend');
@@ -100,7 +102,7 @@ function cleanForSpeech(text) {
 // ── Send message ──────────────────────────────────────────────
 async function sendMessage() {
   const text = userInput.value.trim();
-  if (!text) return;
+  if (!text || btnSend.disabled) return;
 
   // Clear input
   userInput.value = '';
@@ -114,16 +116,32 @@ async function sendMessage() {
   showTyping();
   setStatus('thinking', 'Thinking…');
   btnSend.disabled = true;
+  btnClear.disabled = true;
+  btnNewChat.disabled = true;
 
   try {
     const res = await fetch('/api/chat', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ message: text, sessionId: SESSION_ID, voiceInput: isRecording })
+      body: JSON.stringify(SESSION_ID
+        ? { message: text, sessionId: SESSION_ID, voiceInput: isRecording }
+        : { message: text, history: conversation, timeZone: TIME_ZONE })
     });
 
+    if (res.status === 429) {
+      hideTyping();
+      appendMessage('bot', 'Too many messages at once. Please wait a minute and try again.', 'error');
+      return;
+    }
+
     const data = await res.json();
+    if (typeof data?.message !== 'string') throw new Error('Invalid chat response');
     hideTyping();
+
+    if (!SESSION_ID && res.ok && data.type === 'ai') {
+      conversation.push({ role: 'user', content: text }, { role: 'assistant', content: data.message });
+      if (conversation.length > 8) conversation.splice(0, 2);
+    }
 
     if (data.type === 'clear' && data.message === '__CLEAR__') {
       clearMessages();
@@ -133,7 +151,7 @@ async function sendMessage() {
       appendMessage('bot', data.message, data.type);
     }
 
-    if (data.speakResponse !== false) {
+    if (data.speakResponse !== false && data.type !== 'error' && data.type !== 'clear') {
       speak(data.message);
     }
 
@@ -144,6 +162,8 @@ async function sendMessage() {
   } finally {
     setStatus('ready', 'Ready');
     btnSend.disabled = false;
+    btnClear.disabled = false;
+    btnNewChat.disabled = false;
   }
 }
 
@@ -222,6 +242,8 @@ function hideTyping() {
 }
 
 function clearMessages() {
+  conversation.length = 0;
+  window.speechSynthesis?.cancel();
   messagesEl.innerHTML = `
     <div class="welcome-message">
       <div class="welcome-icon">🎙️</div>
@@ -282,11 +304,13 @@ btnTts.addEventListener('click', () => {
 });
 
 btnClear.addEventListener('click', async () => {
-  await fetch('/api/clear', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ sessionId: SESSION_ID })
-  });
+  if (SESSION_ID) {
+    await fetch('/api/clear', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ sessionId: SESSION_ID })
+    });
+  }
   clearMessages();
 });
 

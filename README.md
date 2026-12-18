@@ -1,6 +1,10 @@
 # 🎙️ Voice Assistant Chatbot
 
-A Spring Boot AI-powered voice assistant that runs in your browser.  
+A voice assistant that runs in your browser, with a Spring Boot backend for local use and a Netlify deployment option.
+
+## Netlify preview
+
+Netlify publishes the existing Aria interface at `/` and serves `/api/chat` through a Netlify Function. General questions use Netlify AI Gateway credits; the time, date, jokes, and help commands do not require an AI call. The current tab holds a short conversation history and clears it on reload or New Chat. Voice input and playback use the browser's speech features. The separate Spring Boot setup below still supports its own providers and optional weather integration.
 Type or speak — it answers using Groq AI, handles built-in commands locally, and reads responses aloud via the Web Speech API.
 
 ---
