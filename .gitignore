@@ -1,5 +1,7 @@
 # Maven
 target/
+dist/
+node_modules/
 *.class
 *.jar
 *.war
@@ -25,3 +27,6 @@ Thumbs.db
 # Logs
 *.log
 logs/
+
+# Local Netlify folder
+.netlify

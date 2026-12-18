@@ -4,7 +4,7 @@
     <meta charset="UTF-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
     <title>Voice Assistant</title>
-    <link rel="stylesheet" th:href="@{/css/style.css}"/>
+    <link rel="stylesheet" href="/css/style.css" th:href="@{/css/style.css}"/>
     <link rel="preconnect" href="https://fonts.googleapis.com"/>
     <link rel="stylesheet"
           href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap"/>
@@ -49,7 +49,7 @@
             <div class="header-info">
                 <h1 class="header-title">Voice Assistant</h1>
                 <p class="header-subtitle" th:text="${greeting} + ', I\'m Aria. How can I help?'">
-                    Good morning, I'm Aria. How can I help?
+                    Hi, I'm Aria. How can I help?
                 </p>
             </div>
             <div class="header-actions">
@@ -59,7 +59,7 @@
         </header>
 
         <!-- Messages -->
-        <div class="messages" id="messages">
+        <div class="messages" id="messages" role="log" aria-label="Conversation">
             <div class="welcome-message">
                 <div class="welcome-icon">🎙️</div>
                 <p>Say hello or type a message to get started.</p>
@@ -74,6 +74,7 @@
                     id="userInput"
                     class="chat-input"
                     placeholder="Type a message or click the mic…"
+                    aria-label="Message"
                     rows="1"
                     maxlength="1000"
                 ></textarea>
@@ -88,6 +89,6 @@
     </main>
 </div>
 
-<script th:src="@{/js/script.js}"></script>
+<script src="/js/script.js" th:src="@{/js/script.js}"></script>
 </body>
 </html>

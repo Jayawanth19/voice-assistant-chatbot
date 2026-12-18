@@ -1,0 +1,8 @@
+{
+  "name": "aria-voice-assistant",
+  "private": true,
+  "dependencies": {
+    "@netlify/functions": "^7.1.0",
+    "openai": "^7.77.0"
+  }
+}

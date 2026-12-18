@@ -1,0 +1,6 @@
+[build]
+  command = "mkdir -p dist && cp -R src/main/resources/static/. dist/ && cp src/main/resources/templates/index.html dist/index.html"
+  publish = "dist"
+
+[dev]
+  framework = "#static"
